@@ -131,6 +131,10 @@ class Barn2_Table_Plugin implements Registerable, Standard_Service {
 				$out['column_type'] = $this->prefix_column_type_cf_fields( $out['column_type'], $post_type );
 			}
 
+			if ( ! empty( $out['date_columns'] ) ) {
+				$out['date_columns'] = $this->prefix_taxs_and_fields( $out['date_columns'], $post_type );
+			}
+
 			if ( is_null( filter_var( $out['filters'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE ) ) ) {
 				$filters = $out['filters'];
 
@@ -207,53 +211,44 @@ class Barn2_Table_Plugin implements Registerable, Standard_Service {
 	}
 
 	/**
-	 * Use the appropriate prefix for the slugs of EPT entities
+	 * Prefix EPT field names without changing their configured column types.
 	 *
-	 * This method gets an array of slugs and checks whether the
-	 * ones related to custom fields (cf:) might be
-	 * registered by EPT. If that is the case, the appropriate prefix is added.
-	 * Otherwise, the slug is returned as it originally was.
-	 *
-	 * @param  array $column_type_array
-	 * @param  string $post_type
-	 * @return array $column_type_array
+	 * @param array|string $column_types Column names and types separated by ::.
+	 * @param string       $post_type    The post type.
+	 * @return array
 	 */
-	public function prefix_column_type_cf_fields( $column_type_array, $post_type ) {
-		$fields     = Util::get_custom_fields( $post_type );
-		$slugs      = $fields ? array_column( $fields, 'slug' ) : [];
-		$fields     = array_combine(
-			$slugs,
-			$fields
-		);
-		$entities   = [
-			'cf'  => $fields,
-		];
+	public function prefix_column_type_cf_fields( $column_types, $post_type ) {
+		$fields = Util::get_custom_fields( $post_type );
+		$slugs  = $fields ? array_column( $fields, 'slug' ) : [];
+
+		if ( ! is_array( $column_types ) ) {
+			$column_types = array_filter( array_map( 'trim', explode( ',', (string) $column_types ) ) );
+		}
 
 		return array_map(
-			function( $column ) use ( $post_type, $entities, $slugs ) {
-				$prefix = strtok( $column, ':' );
-				$slug   = str_replace( "{$post_type}_", '', strtok( ':' ) );
-				$label  = strtok( ':' );
+			function( $column ) use ( $post_type, $slugs ) {
+				$parts = explode( '::', $column, 2 );
+				$field = trim( $parts[0] );
 
-				if ( in_array( $prefix, [ 'cf' ], true ) ) {
-					$item = array_values(
-						array_filter(
-							$entities[ $prefix ],
-							function( $i ) use ( $slug ) {
-								return $slug === $i['slug'];
-							}
-						)
-					);
+				if ( 0 !== strpos( $field, 'cf:' ) ) {
+					return $column;
+				}
 
-					if ( $item && 1 === count( $item ) ) {
-						$label  = $label ? $label : $item[0]['name'];
-						$column = rtrim( implode( ':', [ $prefix, "{$post_type}_{$slug}", $label !== '' ? '' : null, $label ] ), ':' );
-					}
+				$slug   = substr( $field, 3 );
+				$prefix = "{$post_type}_";
+
+				if ( 0 === strpos( $slug, $prefix ) ) {
+					$slug = substr( $slug, strlen( $prefix ) );
+				}
+
+				if ( in_array( $slug, $slugs, true ) ) {
+					$parts[0] = "cf:{$prefix}{$slug}";
+					return implode( '::', $parts );
 				}
 
 				return $column;
 			},
-			is_array( $column_type_array ) ? $column_type_array : []
+			$column_types
 		);
 	}
 

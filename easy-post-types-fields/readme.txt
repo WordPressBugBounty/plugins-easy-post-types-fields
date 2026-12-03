@@ -5,7 +5,7 @@ Tags: custom post type, custom field, custom taxonomy, custom data, meta fields
 Requires at least: 6.1
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.14
+Stable tag: 1.1.15
 License: GNU General Public License v3.0
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 Donate link: https://barn2.com
@@ -129,11 +129,12 @@ Yes, you can add HTML and shortcodes into either the plain text and Visual Edito
 
 == Changelog ==
 
-= 1.1.14 =
-Release date 2 September 2025
+= 1.1.15 =
+Release date 2 December 2026
 
-* Dev: Added translation files for most used languages in WordPress
-* Fix: The tooltip content was not showing
-* New: Added the link to custom fields/taxonomies in the setup wizard
+* Dev: Tested up to the latest version of WordPress and updated the libraries
+* Fix: PHP 8.6 deprecation notice for is_a()
+* Fix: Date field mappings and column types were not preserved for the table integration
+* Tweak: Added capability checks to the post type editor actions
 
 See changelog.txt for more details.

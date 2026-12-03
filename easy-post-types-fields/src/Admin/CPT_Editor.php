@@ -397,6 +397,10 @@ class CPT_Editor implements Standard_Service, Registerable {
 	public function inline_delete() {
 		check_ajax_referer( 'inlinedeletenonce', '_inline_delete' );
 
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( [ 'error_message' => __( 'You do not have permission to perform this action.', 'easy-post-types-fields' ) ], 403 );
+		}
+
 		$type             = sanitize_key( $_POST['type'] );
 		$slug             = sanitize_title( $_POST['slug'] );
 		$post_type        = sanitize_title( $_POST['post_type'] );
@@ -435,6 +439,10 @@ class CPT_Editor implements Standard_Service, Registerable {
 	 */
 	public function save_post_data() {
 		if ( ! isset( $_POST['_wpnonce'] ) || ! wp_verify_nonce( $_POST['_wpnonce'], 'save_list_item_postdata' ) ) {
+			return;
+		}
+
+		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
 

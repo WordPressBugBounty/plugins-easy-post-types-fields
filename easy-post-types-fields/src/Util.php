@@ -3,6 +3,8 @@ namespace Barn2\Plugin\Easy_Post_Types_Fields;
 
 use Barn2\Plugin\Easy_Post_Types_Fields\Dependencies\Lib\Util as Lib_Util;
 
+use WP_Post;
+use WP_Post_Type;
 use WP_Query;
 
 /**
@@ -70,7 +72,7 @@ class Util {
 	 * @return string
 	 */
 	public static function get_manage_page_url( $post_type = '', $section = '', $slug = '', $action = '', $view = '' ) {
-		if ( is_a( $post_type, 'WP_Post_Type' ) ) {
+		if ( $post_type instanceof WP_Post_Type ) {
 			$post_type = $post_type->name;
 		}
 
@@ -107,11 +109,11 @@ class Util {
 	 * @return string|boolean
 	 */
 	public static function get_post_type_name( $post_type ) {
-		if ( is_a( $post_type, 'WP_Post' ) && 'ept_post_type' === $post_type->post_type ) {
+		if ( $post_type instanceof WP_Post && 'ept_post_type' === $post_type->post_type ) {
 			return $post_type->post_name;
 		}
 
-		if ( is_a( $post_type, 'WP_Post_Type' ) ) {
+		if ( $post_type instanceof WP_Post_Type ) {
 			return $post_type->name;
 		}
 

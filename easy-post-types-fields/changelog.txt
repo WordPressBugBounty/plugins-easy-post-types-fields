@@ -1,3 +1,9 @@
+= 1.1.15 =
+* Dev: Tested up to the latest version of WordPress and updated the libraries
+* Fix: PHP 8.6 deprecation notice for is_a()
+* Fix: Date field mappings and column types were not preserved for the table integration
+* Tweak: Added capability checks to the post type editor actions
+
 = 1.1.14 =
 * Dev: Added translation files for most used languages in WordPress
 * Fix: The tooltip content was not showing
